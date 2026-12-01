@@ -1531,5 +1531,24 @@ def test_disable_pkg_managers(kernel, capsys, prefix):
     assert kernel.shell._disable_pkg_managers_msg[2:] == captured.out[1:-1]
 
 
+def test_parent_poller_ignores_patched_sleep():
+    """
+    Test that the parent poller doesn't busy-loop when user code patches
+    time.sleep, e.g. with unittest.mock.patch("time.sleep").
+    """
+    from threading import Event
+    from unittest.mock import patch
+
+    from spyder_kernels.console.kernelapp import SpyderParentPoller
+
+    with patch("time.sleep") as sleep_mock:
+        poller = SpyderParentPoller(parent_pid=0)
+        poller.start()
+        Event().wait(0.2)
+
+    assert poller.is_alive()
+    assert sleep_mock.call_count == 0
+
+
 if __name__ == "__main__":
     pytest.main()

@@ -13,7 +13,7 @@ Spyder kernel application.
 # Standard library imports
 import os
 from threading import Thread
-import time
+from time import sleep
 
 # Third-party imports
 from ipykernel.kernelapp import IPKernelApp
@@ -49,7 +49,7 @@ class SpyderParentPoller(Thread):
                     "Parent appears to have exited, shutting down."
                 )
                 os._exit(1)
-            time.sleep(1.0)
+            sleep(1.0)
 
 
 class SpyderKernelApp(IPKernelApp):
