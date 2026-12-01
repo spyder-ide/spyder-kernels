@@ -12,8 +12,7 @@ Spyder kernel application.
 
 # Standard library imports
 import os
-from threading import Thread
-from time import sleep
+from threading import Event, Thread
 
 # Third-party imports
 from ipykernel.kernelapp import IPKernelApp
@@ -40,6 +39,10 @@ class SpyderParentPoller(Thread):
         super().__init__()
         self.parent_pid = parent_pid
         self.daemon = True
+        # Wait on an Event instead of calling time.sleep, so that user code
+        # that patches time.sleep (e.g. unittest.mock.patch("time.sleep"))
+        # does not turn this loop into a busy loop.
+        self._sleep_event = Event()
 
     def run(self):
         """Run the poller."""
@@ -49,7 +52,7 @@ class SpyderParentPoller(Thread):
                     "Parent appears to have exited, shutting down."
                 )
                 os._exit(1)
-            sleep(1.0)
+            self._sleep_event.wait(1.0)
 
 
 class SpyderKernelApp(IPKernelApp):
